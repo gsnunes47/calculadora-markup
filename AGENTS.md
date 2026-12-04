@@ -13,7 +13,8 @@ das dependências de build são diferentes da execução offline do produto.
 
 ## Stack e decisões de versão
 
-- Backend e domínio em Go; módulo existente `calculadora`, `go 1.24.4`.
+- Backend e domínio em Go; módulo preservado `calculadora`, mínimo Go 1.26.0,
+  toolchain de referência Go 1.26.11.
 - Integração desktop via Wails e WebView nativa.
 - Frontend em HTML, CSS e JavaScript vanilla, sem frameworks ou CDNs.
 - Desenvolvimento em Debian Linux; distribuição principal Windows x64.
@@ -23,16 +24,10 @@ das dependências de build são diferentes da execução offline do produto.
 - Não criar API REST nem servidor HTTP próprio para comunicação com a interface.
   Usar os bindings do Wails. Infraestrutura interna do Wails não é uma API própria.
 
-A versão do Wails ainda precisa ser aprovada e fixada antes da instalação.
-A estrutura com `wails.json` e `frontend/wailsjs` é referência do Wails v2.
-Não misturar convenções ou comandos de v2 e v3.
-
-Consulta oficial em 04/12/2026: o `go.mod` do Wails v2.17.0 declara Go 1.25.0;
-a instalação atual do Wails v3 pede Go 1.26+. Portanto, não instalar `@latest`
-presumindo compatibilidade com o Go 1.24.4 deste repositório. Na etapa de ambiente,
-aprovar a versão do Wails e eventual atualização de Go, ou avaliar uma versão
-anterior compatível, incluindo manutenção e correções disponíveis. Preservar o
-`go.mod` até autorização explícita para essa preparação.
+Versão aprovada: Wails v3.1.0, fixada no módulo, com CLI correspondente.
+O Go foi atualizado ao integrar essa dependência; o nome do módulo foi preservado.
+Usar convenções v3: `application.New`, `app.Window.NewWithOptions` e Taskfile.
+Não introduzir `wails.json`, `frontend/wailsjs` ou APIs do Wails v2.
 
 ## Arquitetura e direção das dependências
 
@@ -46,8 +41,10 @@ Fluxo: frontend → bindings Wails → aplicação (`app.go`) → `internal/pric
   recursos e registro dos bindings.
 - `frontend/index.html`, `frontend/src/main.js`, `frontend/src/style.css`:
   apresentação, entrada, formatação pt-BR e chamadas aos bindings.
-- `frontend/wailsjs`: bindings gerados no caso de adoção do Wails v2; não editar
-  manualmente arquivos gerados. Adaptar o destino se outra versão for aprovada.
+- Bindings serão gerados conforme o Wails v3 na etapa autorizada; ainda não há
+  serviços expostos. Não editar manualmente arquivos gerados.
+- `Taskfile.yml`: comandos mínimos de build local e execução. Ainda sem hot reload,
+  Vite ou tarefas de empacotamento; não copiar tarefas fora do escopo do projeto.
 - `build`: recursos e configurações de distribuição; `scripts`: automação mínima.
 - `README.md`: documentação final de execução, arquitetura e distribuição.
 
@@ -116,21 +113,22 @@ Caso encontre inconsistência entre regras e testes, informar antes de modificar
 
 ## Ambiente, build e distribuição planejados
 
-Estado inspecionado: Debian 13, Go 1.24.4, GCC e pkg-config disponíveis; CLI `wails`,
-Node e npm não encontrados no PATH. GTK3 e WebKit2GTK 4.1 não foram localizados
-pelo pkg-config. Isso não afeta os testes atuais do domínio.
+Ambiente informado e validado pelo responsável com `wails3 doctor`: Debian 13 amd64,
+CLI v3.1.0, Go 1.26.11, GTK4, WebKitGTK 6.0 e npm 10.9.9. A inspeção também
+localizou GTK4/WebKitGTK 6.0 por pkg-config e a CLI em `~/go/bin/wails3`.
+O Go padrão no PATH do executor ainda era 1.24.4; usar a toolchain 1.26.11
+disponível, indicada no módulo. Não depender da versão inicial do PATH.
 
-Para o caminho Wails v2, preparar futuramente toolchain Go compatível com a versão
-fixada, CLI correspondente, ferramentas C (`build-essential`), `pkg-config`,
-`libgtk-3-dev` e `libwebkit2gtk-4.1-dev`. Usar a tag `webkit2_41` nesse caminho.
-É necessária sessão gráfica para testar a janela no Debian. Validar com
-`wails doctor` após instalação autorizada; a lista final depende da versão escolhida.
+O build Linux usa CGO e os pacotes de desenvolvimento GTK4/WebKitGTK 6.0,
+além de compilador C e pkg-config. É necessária sessão gráfica para abrir a janela.
+Não usar as tags GTK3/WebKit2GTK 4.1 da alternativa Wails v2.
 
-A documentação padrão do v2 lista Node/npm, e templates podem incluir ferramentas
-de build JavaScript. A restrição original de não usar Node/npm continua sendo a
-direção: avaliar assets estáticos e comandos de frontend sem npm na configuração
-Wails, em vez de adotar o template vanilla sem revisão. Não afirmar que esse fluxo
-foi validado antes de testá-lo. Qualquer relaxamento da restrição exige aprovação.
+A estrutura mínima usa assets estáticos diretamente, sem npm, Vite ou bundler.
+A disponibilidade de npm no ambiente não o torna necessário ao projeto.
+Os assets são incorporados por `embed` e disponibilizados pelo Wails à WebView.
+O arquivo `Taskfile.yml` local contém somente `run` e `build`; executar com
+`wails3 task run` / `wails3 task build`, ou `go run .` para abrir a janela.
+Mudanças exigem reiniciar a aplicação; recarga automática não faz parte desta etapa.
 
 Windows x64 exige WebView2 Runtime no destino, além do executável. Planejar a
 distribuição para máquinas offline com runtime já instalado ou instalador offline;
@@ -172,10 +170,9 @@ de recursos. Não modificar regras comerciais como efeito da migração de arqui
 3. Testes das regras — implementados, incluindo `rules_table_test.go`.
 4. Motor de cálculo — implementado e independente da apresentação.
 5. Testes do motor — implementados.
-6. Documentação arquitetural — esta entrega, aguardando revisão.
-7. Preparação Wails — próxima etapa, depende de aprovação; decidir versão, Go e
-   viabilidade do frontend sem Node/npm antes de instalar.
-8. Estrutura desktop — inicialização e assets incorporados conforme versão aprovada.
+6. Documentação arquitetural — criada e atualizada para Wails v3.
+7. Preparação Wails — aprovada e concluída pelo responsável; Doctor com SUCCESS.
+8. Estrutura desktop — janela básica e assets incorporados, entrega para revisão.
 9. Bindings — aplicação delegando ao domínio e contrato com precisão monetária.
 10. Interface — formulário simples, validação, Enter e cópia dos resultados.
 11. Integração frontend/backend — exclusivamente pelos bindings.
@@ -187,16 +184,14 @@ Qualidade: domínio preservado, testes e vet aprovados, cálculos exatos em cent
 recursos locais incorporados, comunicação via bindings, sem serviços externos,
 execução desktop validada no destino e documentação coerente com o build real.
 A antiga entrega por navegador, `POST /api/calculate`, abertura de URL e testes HTTP
-não fazem parte do planejamento atual. Hoje `go run .` ainda não inicia um app:
-não há pacote `main`; a execução futura seguirá as ferramentas da versão Wails adotada.
+não fazem parte do planejamento atual. `go run .` inicia a janela desktop básica;
+o domínio ainda não está conectado ao frontend.
 
 ## Referências oficiais consultadas
 
-- [Wails v2: estrutura de projeto](https://v2.wails.io/docs/gettingstarted/firstproject/)
-- [Wails v2: instalação e dependências](https://v2.wails.io/docs/gettingstarted/installation/)
-- [Wails v2: comandos de frontend configuráveis](https://v2.wails.io/docs/reference/project-config/)
-- [Wails v2.17.0: requisito real de Go](https://raw.githubusercontent.com/wailsapp/wails/v2.17.0/v2/go.mod)
+- [Wails v3.1.0: exemplo de janela básica](https://github.com/wailsapp/wails/blob/v3.1.0/v3/examples/plain/main.go)
+- [Wails v3.1.0: requisito de Go](https://github.com/wailsapp/wails/blob/v3.1.0/v3/go.mod)
 - [Wails v3: instalação](https://wails.io/quick-start/installation/)
 - [Wails v3: build entre plataformas](https://wails.io/guides/build/cross-platform/)
 
-Revalidar requisitos ao selecionar a versão; não aplicar instruções de v3 a v2.
+Revalidar requisitos ao atualizar a versão; não aplicar instruções de v2 a v3.

@@ -1,0 +1,12 @@
+version: '3'
+
+tasks:
+  run:
+    desc: Abre a janela desktop (sem recarga automática)
+    cmds:
+      - go run .
+
+  build:
+    desc: Compila o executável para o ambiente local
+    cmds:
+      - go build -o bin/calculadora-markup .
