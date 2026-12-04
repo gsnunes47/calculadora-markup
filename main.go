@@ -8,7 +8,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-//go:embed frontend/index.html frontend/src
+//go:embed frontend/index.html frontend/src frontend/bindings
 var assets embed.FS
 
 func main() {
@@ -18,10 +18,13 @@ func main() {
 	}
 
 	app := application.New(application.Options{
-		Name:        "Calculadora de Markupo",
+		Name:        "Calculadora de MarkUp",
 		Description: "Precificação comercial",
+		Services: []application.Service{
+			application.NewService(&App{}),
+		},
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(frontend),
+			Handler: application.BundledAssetFileServer(frontend),
 		},
 	})
 

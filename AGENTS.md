@@ -35,14 +35,15 @@ Fluxo: frontend → bindings Wails → aplicação (`app.go`) → `internal/pric
 
 - `internal/pricing`: regras, seleção de markup, cálculo, validações e overflow.
   Não importar Wails, HTTP ou outras tecnologias de apresentação.
-- `app.go`: futura camada de aplicação; expor operações pelos bindings e delegar
+- `app.go`: camada de aplicação; expor operações pelos bindings e delegar
   cálculos ao domínio. Não duplicar a tabela de regras.
 - `main.go`: futura inicialização da janela, configuração Wails, incorporação de
   recursos e registro dos bindings.
 - `frontend/index.html`, `frontend/src/main.js`, `frontend/src/style.css`:
   apresentação, entrada, formatação pt-BR e chamadas aos bindings.
-- Bindings serão gerados conforme o Wails v3 na etapa autorizada; ainda não há
-  serviços expostos. Não editar manualmente arquivos gerados.
+- `App.Calculate`: serviço registrado via `application.NewService` no Wails v3.
+  Bindings em `frontend/bindings`, gerados pela CLI com runtime local (`-b`).
+  Não editar manualmente os arquivos gerados; usar `wails3 task bindings`.
 - `Taskfile.yml`: comandos mínimos de build local e execução. Ainda sem hot reload,
   Vite ou tarefas de empacotamento; não copiar tarefas fora do escopo do projeto.
 - `build`: recursos e configurações de distribuição; `scripts`: automação mínima.
@@ -126,8 +127,9 @@ Não usar as tags GTK3/WebKit2GTK 4.1 da alternativa Wails v2.
 A estrutura mínima usa assets estáticos diretamente, sem npm, Vite ou bundler.
 A disponibilidade de npm no ambiente não o torna necessário ao projeto.
 Os assets são incorporados por `embed` e disponibilizados pelo Wails à WebView.
-O arquivo `Taskfile.yml` local contém somente `run` e `build`; executar com
+O arquivo `Taskfile.yml` local contém `bindings`, `run` e `build`; executar com
 `wails3 task run` / `wails3 task build`, ou `go run .` para abrir a janela.
+As tarefas `run` e `build` regeneram os bindings. `go run .` usa os arquivos presentes.
 Mudanças exigem reiniciar a aplicação; recarga automática não faz parte desta etapa.
 
 Windows x64 exige WebView2 Runtime no destino, além do executável. Planejar a
@@ -145,10 +147,11 @@ usa CGO e bibliotecas nativas. O antigo build universal sem CGO precisa ser revi
 ### Precisão na fronteira com JavaScript
 
 O domínio aceita `int64`, mas `Number` do JavaScript só representa inteiros exatamente
-até 9007199254740991. Antes dos bindings, definir transporte exato (por exemplo,
-strings decimais na aplicação) ou limites seguros explicitamente aprovados.
-Evitar conversão silenciosa de valores grandes e preservar a capacidade do domínio.
-Essa decisão ainda não é uma implementação nem uma nova regra comercial.
+até 9007199254740991. `App.Calculate` recebe custo em centavos e quantidade como
+strings decimais; `CalculationResult` retorna `unitPrice` e `totalPrice` como strings
+de centavos e `markup` como inteiro numérico. Converter com `strconv.ParseInt` /
+`FormatInt` na aplicação, sem `float64` ou restrição artificial do domínio.
+Não converter preços grandes para `Number` no frontend. Testar também a serialização.
 
 ## Fluxo incremental obrigatório
 
@@ -173,7 +176,7 @@ de recursos. Não modificar regras comerciais como efeito da migração de arqui
 6. Documentação arquitetural — criada e atualizada para Wails v3.
 7. Preparação Wails — aprovada e concluída pelo responsável; Doctor com SUCCESS.
 8. Estrutura desktop — janela básica e assets incorporados, entrega para revisão.
-9. Bindings — aplicação delegando ao domínio e contrato com precisão monetária.
+9. Bindings — serviço e JavaScript gerado implementados, aguardando revisão.
 10. Interface — formulário simples, validação, Enter e cópia dos resultados.
 11. Integração frontend/backend — exclusivamente pelos bindings.
 12. Validação funcional — offline, responsividade e homologação comercial.

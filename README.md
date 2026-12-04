@@ -1,8 +1,8 @@
 # Calculadora de Precificação
 
 Aplicação desktop em Go e Wails v3.1.0, com HTML, CSS e JavaScript vanilla.
-Nesta etapa, abre somente uma janela básica. O domínio de precificação já existe
-em `internal/pricing`, mas ainda não está conectado à interface.
+Nesta etapa, abre uma janela básica e expõe o cálculo pelos bindings do Wails.
+O formulário e a chamada pela interface serão implementados em outra etapa.
 
 ## Executar no Debian
 
@@ -37,13 +37,45 @@ As bibliotecas nativas do sistema continuam sendo necessárias.
 ## Estrutura atual
 
 - `main.go`: cria a aplicação, disponibiliza os assets e abre a janela Wails.
+- `app.go`: serviço registrado no Wails; converte entradas, chama o domínio e
+  prepara o resultado para JavaScript.
+- `app_test.go`: testes da camada de aplicação e do contrato JSON.
 - `frontend/`: página básica local; o JavaScript apenas indica que foi carregado.
+- `frontend/bindings/`: JavaScript gerado pelo Wails; não editar manualmente.
 - `internal/pricing/`: domínio e testes, independentes do Wails.
 - `Taskfile.yml`: comandos mínimos de execução e build local do Wails v3.
 - `go.mod` e `go.sum`: módulo original e dependências Go com versões/checksums.
 - `AGENTS.md`: arquitetura, regras comerciais e fluxo incremental do projeto.
 
 O Wails gerencia a janela, a WebView e o carregamento dos assets. Não há servidor
-HTTP próprio, API REST ou serviços/bindings da calculadora nesta etapa.
-`app.go` será introduzido quando a camada de aplicação for autorizada.
+HTTP próprio ou API REST. O serviço `App` é registrado com `application.NewService`.
 Wails v3 não utiliza o `wails.json` nem o diretório `wailsjs` do v2.
+
+## Contrato dos bindings
+
+`App.Calculate(cost, quantity)` recebe duas strings de inteiros decimais:
+custo em centavos e quantidade em unidades. Retorna preços em centavos como strings
+e `markup` como número inteiro. Isso preserva a precisão dos valores `int64`,
+inclusive acima do limite seguro de `Number` do JavaScript.
+Não enviar moeda formatada (`"10,00"`), valores fracionários ou reais no argumento
+`cost`; `"1000"` representa R$ 10,00. Entradas não positivas, formatos inválidos
+ou overflow produzem erro; o Wails rejeita a Promise, permitindo `try/catch`.
+
+Exemplo para a futura interface (executado dentro da WebView):
+
+```js
+import { Calculate } from "/bindings/calculadora/app.js";
+
+const result = await Calculate("1000", "300");
+// { unitPrice: "1900", totalPrice: "570000", markup: 90 }
+```
+
+Para regenerar após mudar métodos ou modelos expostos:
+
+```sh
+wails3 task bindings
+```
+
+As tarefas `run` e `build` regeneram os bindings antes de executar. `go run .`
+usa os arquivos gerados já presentes. O gerador usa `-b` para importar o runtime
+local `/wails/runtime.js`; `BundledAssetFileServer` o disponibiliza sem npm/CDN.

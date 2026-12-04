@@ -1,12 +1,19 @@
 version: '3'
 
 tasks:
+  bindings:
+    desc: Gera os bindings JavaScript com runtime local do Wails v3
+    cmds:
+      - wails3 generate bindings -b -noevents -d frontend/bindings .
+
   run:
     desc: Abre a janela desktop (sem recarga automática)
+    deps: [bindings]
     cmds:
       - go run .
 
   build:
     desc: Compila o executável para o ambiente local
+    deps: [bindings]
     cmds:
       - go build -o bin/calculadora-markup .
