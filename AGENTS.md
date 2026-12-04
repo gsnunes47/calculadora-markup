@@ -84,6 +84,11 @@ Percentuais de acréscimo sobre o custo (não são margem sobre o preço de vend
 - Total = preço unitário já arredondado × quantidade.
 - Verificar overflow antes de multiplicar ou somar; não usar `float64` para moeda.
 - Entradas inválidas ou resultados fora de `int64` retornam erro e resultado vazio.
+- Revisão autorizada: markup automático é editável na interface com um inteiro
+  não negativo. `CalculateWithMarkup` aplica a escolha somente ao cálculo atual,
+  preservando a tabela. Alterar custo/quantidade restaura a seleção automática.
+  O botão "Usar automático" foi removido na simplificação da interface.
+  O mesmo arredondamento e proteções valem no modo manual.
 
 ### Pontos ainda sujeitos à validação comercial
 
@@ -99,7 +104,8 @@ Caso encontre inconsistência entre regras e testes, informar antes de modificar
 ## Convenções Go e testes
 
 - Usar nomes idiomáticos e comentários nas declarações exportadas.
-- Exportar somente a API necessária: atualmente `Markup`, `Calculate` e `Result`.
+- Exportar somente a API necessária: atualmente `Markup`, `Calculate`,
+  `CalculateWithMarkup` e `Result` no domínio.
 - Retornar erros compreensíveis; evitar `panic` em validações normais.
 - Aplicar `gofmt` nos arquivos Go modificados, sem reformatação alheia ao escopo.
 - Preservar testes existentes e exemplos usados no aprendizado.
@@ -149,7 +155,8 @@ usa CGO e bibliotecas nativas. O antigo build universal sem CGO precisa ser revi
 O domínio aceita `int64`, mas `Number` do JavaScript só representa inteiros exatamente
 até 9007199254740991. `App.Calculate` recebe custo em centavos e quantidade como
 strings decimais; `CalculationResult` retorna `unitPrice` e `totalPrice` como strings
-de centavos e `markup` como inteiro numérico. Converter com `strconv.ParseInt` /
+de centavos e `markup` como string de inteiro. `App.CalculateWithMarkup` recebe
+o percentual manual também como string. Converter com `strconv.ParseInt` /
 `FormatInt` na aplicação, sem `float64` ou restrição artificial do domínio.
 Não converter preços grandes para `Number` no frontend. Testar também a serialização.
 
@@ -177,8 +184,9 @@ de recursos. Não modificar regras comerciais como efeito da migração de arqui
 7. Preparação Wails — aprovada e concluída pelo responsável; Doctor com SUCCESS.
 8. Estrutura desktop — janela básica e assets incorporados, entrega para revisão.
 9. Bindings — serviço e JavaScript gerado implementados, aguardando revisão.
-10. Interface — formulário simples, validação, Enter e cópia dos resultados.
-11. Integração frontend/backend — exclusivamente pelos bindings.
+10. Interface — formulário com markup editável, validação, Enter e cópia; para revisão.
+11. Integração frontend/backend — implementada exclusivamente pelos bindings;
+    cálculo automático e manual validados na WebView.
 12. Validação funcional — offline, responsividade e homologação comercial.
 13. Build e distribuição Windows x64 — validar WebView2 e instalação offline.
 14. Documentação final — README com execução, arquitetura, regras e build reproduzível.
@@ -187,8 +195,8 @@ Qualidade: domínio preservado, testes e vet aprovados, cálculos exatos em cent
 recursos locais incorporados, comunicação via bindings, sem serviços externos,
 execução desktop validada no destino e documentação coerente com o build real.
 A antiga entrega por navegador, `POST /api/calculate`, abertura de URL e testes HTTP
-não fazem parte do planejamento atual. `go run .` inicia a janela desktop básica;
-o domínio ainda não está conectado ao frontend.
+não fazem parte do planejamento atual. `go run .` inicia a calculadora desktop
+com o domínio conectado ao frontend pelos bindings.
 
 ## Referências oficiais consultadas
 

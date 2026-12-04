@@ -7,8 +7,8 @@
 import { Create as $Create } from "/wails/runtime.js";
 
 /**
- * CalculationResult transporta preços em centavos como strings para preservar
- * inteiros maiores que o limite de precisão de Number no JavaScript.
+ * CalculationResult transporta preços em centavos e percentual como strings,
+ * preservando inteiros maiores que o limite de precisão de Number no JavaScript.
  */
 export class CalculationResult {
     /**
@@ -33,9 +33,9 @@ export class CalculationResult {
         if (!("markup" in $$source)) {
             /**
              * @member
-             * @type {number}
+             * @type {string}
              */
-            this["markup"] = 0;
+            this["markup"] = "";
         }
 
         Object.assign(this, $$source);

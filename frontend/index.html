@@ -8,9 +8,42 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <main>
-      <h1>Calculadora de Precificação</h1>
-      <p id="status" role="status">Carregando aplicação…</p>
+    <main class="app">
+      <div class="workspace">
+        <form id="pricing-form" class="panel" novalidate aria-label="Calculadora de Precificação">
+          <h2>Dados do produto</h2>
+          <div class="field">
+            <label for="cost">Custo unitário</label>
+            <div class="input-wrap"><span aria-hidden="true">R$</span><input id="cost" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-describedby="cost-error" autofocus /></div>
+            <p id="cost-error" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="quantity">Quantidade</label>
+            <div class="input-wrap"><input id="quantity" type="text" inputmode="numeric" placeholder="Ex.: 300" autocomplete="off" aria-describedby="quantity-error" /><span aria-hidden="true">un.</span></div>
+            <p id="quantity-error" class="field-error"></p>
+          </div>
+          <div class="markup-field">
+            <div class="label-row"><label for="markup">Markup (acréscimo)</label><span id="mode" class="badge">Automático</span></div>
+            <div class="input-wrap"><input id="markup" type="text" inputmode="numeric" placeholder="—" disabled aria-describedby="markup-error" /><span aria-hidden="true">%</span></div>
+            <p id="markup-error" class="field-error"></p>
+          </div>
+          <button id="calculate" type="submit" class="primary">Calcular preço <span aria-hidden="true">→</span></button>
+        </form>
+        <section class="results" aria-label="Resultado da precificação" aria-busy="false">
+          <article class="price-card unit-card">
+            <div class="card-top"><h3>Preço unitário de venda</h3><button type="button" class="copy" data-copy="unitPrice" disabled aria-label="Copiar preço unitário">Copiar</button></div>
+            <output id="unit-price">—</output>
+            <p>Valor de venda de cada unidade</p>
+          </article>
+          <article class="price-card total-card">
+            <div class="card-top"><h3>Preço final de venda</h3><button type="button" class="copy" data-copy="totalPrice" disabled aria-label="Copiar preço final">Copiar</button></div>
+            <output id="total-price">—</output>
+            <p id="total-detail">Preencha os dados para começar</p>
+          </article>
+          <p id="status" role="status" aria-live="polite"></p>
+          <p id="error" role="alert"></p>
+        </section>
+      </div>
     </main>
   </body>
 </html>

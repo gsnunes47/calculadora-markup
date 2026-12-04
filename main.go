@@ -30,8 +30,8 @@ func main() {
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "Calculadora de Precificação",
-		Width:  800,
-		Height: 560,
+		Width:  460,
+		Height: 900,
 		URL:    "/",
 	})
 

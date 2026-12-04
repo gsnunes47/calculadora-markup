@@ -1,8 +1,22 @@
 # Calculadora de Precificação
 
 Aplicação desktop em Go e Wails v3.1.0, com HTML, CSS e JavaScript vanilla.
-Nesta etapa, abre uma janela básica e expõe o cálculo pelos bindings do Wails.
-O formulário e a chamada pela interface serão implementados em outra etapa.
+Interface local para informar custo unitário e quantidade, consultar o markup
+automático ou editá-lo, e visualizar/copiar preços unitário e final.
+
+## Usar a calculadora
+
+- Informe o custo em reais (`10,50` ou `1.234,56`) e a quantidade inteira positiva.
+- O cálculo acontece automaticamente, ou pelo botão Calcular preço / Enter.
+- O markup é sugerido pela tabela. Para substituí-lo, edite o campo com um percentual
+  inteiro não negativo, inclusive zero. A indicação muda para Manual.
+- Alterar custo ou quantidade volta ao markup automático da tabela.
+- Copiar transfere o valor formatado em reais para a área de transferência.
+- Entradas inválidas limpam os resultados e impedem a cópia de valores antigos.
+
+A edição manual aplica-se ao cálculo atual, sem alterar a tabela comercial.
+O preço unitário é arredondado ao centavo (meio centavo para cima) antes do total.
+Toda seleção de regras e todo cálculo comercial são feitos em Go.
 
 ## Executar no Debian
 
@@ -40,7 +54,12 @@ As bibliotecas nativas do sistema continuam sendo necessárias.
 - `app.go`: serviço registrado no Wails; converte entradas, chama o domínio e
   prepara o resultado para JavaScript.
 - `app_test.go`: testes da camada de aplicação e do contrato JSON.
-- `frontend/`: página básica local; o JavaScript apenas indica que foi carregado.
+- `frontend/`: formulário, resultados, validação de formato e formatação pt-BR.
+- `frontend/src/format.js`: conversão exata entre reais e centavos com `BigInt`;
+  não calcula preços de venda.
+- `frontend/tests/format.test.js`: casos de conversão e formatação; podem ser
+  executados com `gjs -m frontend/tests/format.test.js` se GJS estiver disponível.
+  GJS não é requisito para executar ou compilar a aplicação.
 - `frontend/bindings/`: JavaScript gerado pelo Wails; não editar manualmente.
 - `internal/pricing/`: domínio e testes, independentes do Wails.
 - `Taskfile.yml`: comandos mínimos de execução e build local do Wails v3.
@@ -55,7 +74,7 @@ Wails v3 não utiliza o `wails.json` nem o diretório `wailsjs` do v2.
 
 `App.Calculate(cost, quantity)` recebe duas strings de inteiros decimais:
 custo em centavos e quantidade em unidades. Retorna preços em centavos como strings
-e `markup` como número inteiro. Isso preserva a precisão dos valores `int64`,
+e `markup` também como string de inteiro. Isso preserva a precisão dos valores `int64`,
 inclusive acima do limite seguro de `Number` do JavaScript.
 Não enviar moeda formatada (`"10,00"`), valores fracionários ou reais no argumento
 `cost`; `"1000"` representa R$ 10,00. Entradas não positivas, formatos inválidos
@@ -67,8 +86,14 @@ Exemplo para a futura interface (executado dentro da WebView):
 import { Calculate } from "/bindings/calculadora/app.js";
 
 const result = await Calculate("1000", "300");
-// { unitPrice: "1900", totalPrice: "570000", markup: 90 }
+// { unitPrice: "1900", totalPrice: "570000", markup: "90" }
 ```
+
+`App.CalculateWithMarkup(cost, quantity, markup)` recebe o terceiro argumento
+também como string: `CalculateWithMarkup("1000", "300", "25")` retorna
+`{ unitPrice: "1250", totalPrice: "375000", markup: "25" }`.
+O contrato de `markup`, antes numérico, passou a string para manter exatos os
+percentuais manuais grandes. Não converter valores financeiros para `Number`.
 
 Para regenerar após mudar métodos ou modelos expostos:
 

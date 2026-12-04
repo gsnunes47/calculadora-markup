@@ -20,18 +20,36 @@ func Calculate(cost, quantity int64) (Result, error) {
 		return Result{}, err
 	}
 
-	factor := 100 + markup
-	// Separar quociente e resto evita overflow intermediário em cost * factor.
-	whole := cost / 100
-	fraction := (cost%100*factor + 50) / 100
-	if whole > math.MaxInt64/factor {
-		return Result{}, errors.New("o preço unitário excede o limite numérico")
+	return CalculateWithMarkup(cost, quantity, markup)
+}
+
+// CalculateWithMarkup aplica um percentual inteiro não negativo informado pelo
+// usuário. A seleção automática da tabela continua sendo feita por Calculate.
+func CalculateWithMarkup(cost, quantity, markup int64) (Result, error) {
+	if cost <= 0 {
+		return Result{}, errors.New("o custo unitário deve ser positivo")
 	}
-	unitPrice := whole * factor
-	if unitPrice > math.MaxInt64-fraction {
-		return Result{}, errors.New("o preço unitário excede o limite numérico")
+	if quantity <= 0 {
+		return Result{}, errors.New("a quantidade deve ser positiva")
 	}
-	unitPrice += fraction
+	if markup < 0 {
+		return Result{}, errors.New("o acréscimo deve ser um percentual inteiro não negativo")
+	}
+
+	// custo * markup / 100 é decomposto em produtos menores, preservando
+	// centavos e evitando overflow intermediário mesmo para percentuais grandes.
+	unitPrice := cost
+	terms := [][2]int64{
+		{cost / 100, markup},
+		{cost % 100, markup / 100},
+		{1, (cost%100*(markup%100) + 50) / 100},
+	}
+	for _, term := range terms {
+		if term[0] != 0 && term[1] > (math.MaxInt64-unitPrice)/term[0] {
+			return Result{}, errors.New("o preço unitário excede o limite numérico")
+		}
+		unitPrice += term[0] * term[1]
+	}
 
 	if quantity > math.MaxInt64/unitPrice {
 		return Result{}, errors.New("o preço total excede o limite numérico")

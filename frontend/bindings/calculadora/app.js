@@ -28,5 +28,18 @@ export function Calculate(cost, quantity) {
     }));
 }
 
+/**
+ * CalculateWithMarkup aplica o percentual manual, sem alterar a tabela de regras.
+ * @param {string} cost
+ * @param {string} quantity
+ * @param {string} markup
+ * @returns {$CancellablePromise<$models.CalculationResult>}
+ */
+export function CalculateWithMarkup(cost, quantity, markup) {
+    return $Call.ByID(913347383, cost, quantity, markup).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType0($result);
+    }));
+}
+
 // Private type creation functions
 const $$createType0 = $models.CalculationResult.createFrom;
