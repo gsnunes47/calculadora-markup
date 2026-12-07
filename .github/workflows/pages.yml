@@ -1,0 +1,60 @@
+name: Publicar site e release Windows
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.ref || 'pages' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: bash scripts/build-pages.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  release-windows:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      - run: wails3 generate bindings -b -noevents -d frontend/bindings .
+      - run: go test ./...
+      - run: go build -ldflags="-H windowsgui" -o calculadora-markup-windows-x64.exe .
+      - run: gh release create "$env:GITHUB_REF_NAME" calculadora-markup-windows-x64.exe --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

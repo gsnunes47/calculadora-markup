@@ -62,8 +62,8 @@ Percentuais de acréscimo sobre o custo (não são margem sobre o preço de vend
 
 | Custo unitário em centavos | 1–49 | 50–99 | 100–299 | 300–499 | 500–999 | ≥1000 |
 |---|---:|---:|---:|---:|---:|---:|
-| 1–199 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 200–499 | 0 | 0 | 150 | 150 | 120 | 100 |
+| 1–200 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 201–499 | 0 | 0 | 150 | 150 | 120 | 100 |
 | 500–999 | 0 | 150 | 100 | 90 | 80 | 75 |
 | 1000–1499 | 0 | 100 | 100 | 90 | 80 | 75 |
 | 1500–1999 | 0 | 100 | 90 | 85 | 75 | 70 |
@@ -185,8 +185,9 @@ de recursos. Não modificar regras comerciais como efeito da migração de arqui
 8. Estrutura desktop — janela básica e assets incorporados, entrega para revisão.
 9. Bindings — serviço e JavaScript gerado implementados, aguardando revisão.
 10. Interface — formulário com markup editável, validação, Enter e cópia; para revisão.
-11. Integração frontend/backend — implementada exclusivamente pelos bindings;
-    cálculo automático e manual validados na WebView.
+11. Integração desktop — implementada exclusivamente pelos bindings; integração
+    web — implementada pelo adaptador WebAssembly; cálculos automático e manual
+    validados nos dois alvos.
 12. Validação funcional — offline, responsividade e homologação comercial.
 13. Build e distribuição Windows x64 — validar WebView2 e instalação offline.
 14. Documentação final — README com execução, arquitetura, regras e build reproduzível.

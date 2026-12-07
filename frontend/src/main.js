@@ -1,6 +1,25 @@
-import { Calculate, CalculateWithMarkup } from "/bindings/calculadora/app.js";
-import { Clipboard } from "/wails/runtime.js";
 import { parseCost, parseInteger, formatMoney, formatCostInput, formatQuantity } from "./format.js";
+
+if (window.calculadoraWasmReady) await window.calculadoraWasmReady;
+
+let Calculate;
+let CalculateWithMarkup;
+let copyText;
+
+if (window.calculadoraWasm) {
+  const callWasm = (method, ...args) => {
+    const response = method(...args);
+    if (response.error) throw new Error(response.error);
+    return response;
+  };
+  Calculate = (...args) => callWasm(window.calculadoraWasm.calculate, ...args);
+  CalculateWithMarkup = (...args) => callWasm(window.calculadoraWasm.calculateWithMarkup, ...args);
+  copyText = text => navigator.clipboard.writeText(text);
+} else {
+  ({ Calculate, CalculateWithMarkup } = await import("../bindings/calculadora/app.js"));
+  const { Clipboard } = await import("/wails/runtime.js");
+  copyText = text => Clipboard.SetText(text);
+}
 
 const form = document.getElementById("pricing-form");
 const cost = document.getElementById("cost");
@@ -111,7 +130,7 @@ copyButtons.forEach(button => button.addEventListener("click", async () => {
   if (!result) return;
   const current = revision;
   try {
-    await Clipboard.SetText(formatMoney(result[button.dataset.copy]));
+    await copyText(formatMoney(result[button.dataset.copy]));
     if (current === revision) status.textContent = "Valor copiado!";
   } catch {
     if (current === revision) error.textContent = "Não foi possível copiar o valor. Tente novamente.";

@@ -7,26 +7,26 @@ import "errors"
 // em centavos. Os percentuais seguem a ordem de quantityThresholds.
 type costBracket struct {
 	minCost int64
-	markups [6]int64
+	markups [5]int64
 }
 
 // REVER ISSO
 // Quantidades abaixo de 50 também usam a primeira coluna.
-var quantityThresholds = [...]int64{1, 50, 100, 300, 500, 1000}
+var quantityThresholds = [...]int64{50, 100, 300, 500, 1000}
 
 // As faixas estão em ordem crescente. Cada uma termina imediatamente antes
 // do início da seguinte; a última não tem limite superior.
 var costBrackets = [...]costBracket{
-	{minCost: 1, markups: [6]int64{0, 0, 0, 0, 0, 0}},
-	{minCost: 200, markups: [6]int64{0, 0, 150, 150, 120, 100}},
-	{minCost: 500, markups: [6]int64{0, 150, 100, 90, 80, 75}},
-	{minCost: 1000, markups: [6]int64{0, 100, 100, 90, 80, 75}},
-	{minCost: 1500, markups: [6]int64{0, 100, 90, 85, 75, 70}},
-	{minCost: 2000, markups: [6]int64{0, 100, 90, 80, 70, 65}},
-	{minCost: 3000, markups: [6]int64{0, 100, 80, 80, 70, 65}},
-	{minCost: 4000, markups: [6]int64{0, 100, 75, 75, 70, 65}},
-	{minCost: 5000, markups: [6]int64{0, 100, 75, 70, 65, 60}},
-	{minCost: 7000, markups: [6]int64{0, 90, 70, 65, 60, 50}},
+	{minCost: 1, markups: [5]int64{0, 0, 0, 0, 0}},
+	{minCost: 200, markups: [5]int64{0, 150, 150, 120, 100}},
+	{minCost: 500, markups: [5]int64{150, 100, 90, 80, 75}},
+	{minCost: 1000, markups: [5]int64{100, 100, 90, 80, 75}},
+	{minCost: 1500, markups: [5]int64{100, 90, 85, 75, 70}},
+	{minCost: 2000, markups: [5]int64{100, 90, 80, 70, 65}},
+	{minCost: 3000, markups: [5]int64{100, 80, 80, 70, 65}},
+	{minCost: 4000, markups: [5]int64{100, 75, 75, 70, 65}},
+	{minCost: 5000, markups: [5]int64{100, 75, 70, 65, 60}},
+	{minCost: 7000, markups: [5]int64{90, 70, 65, 60, 50}},
 }
 
 // Markup retorna o percentual inteiro de acréscimo para um custo unitário em

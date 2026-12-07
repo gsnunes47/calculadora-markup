@@ -17,3 +17,8 @@ tasks:
     deps: [bindings]
     cmds:
       - go build -o bin/calculadora-markup .
+
+  pages:
+    desc: Compila a versão web estática para o GitHub Pages
+    cmds:
+      - bash scripts/build-pages.sh

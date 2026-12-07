@@ -43,6 +43,20 @@ go test ./...
 go vet ./...
 ```
 
+## Publicar no GitHub Pages
+
+A versão web usa o mesmo domínio Go compilado para WebAssembly. O workflow em
+`.github/workflows/pages.yml` recompila `web/main.go` e publica `dist/` a cada
+push na branch `main`. Para gerar localmente:
+
+```sh
+bash scripts/build-pages.sh
+```
+
+No repositório do GitHub, habilite Pages com a fonte `GitHub Actions` uma vez.
+O aplicativo desktop continua usando Wails; o Pages não executa Wails nem
+precisa de servidor.
+
 O build atual é local para desenvolvimento; empacotamento e distribuição Windows
 serão tratados em outra etapa. Os arquivos HTML/CSS/JS são incorporados ao binário
 pelo pacote `embed`, sem depender do diretório de frontend na execução.
@@ -61,8 +75,10 @@ As bibliotecas nativas do sistema continuam sendo necessárias.
   executados com `gjs -m frontend/tests/format.test.js` se GJS estiver disponível.
   GJS não é requisito para executar ou compilar a aplicação.
 - `frontend/bindings/`: JavaScript gerado pelo Wails; não editar manualmente.
+- `web/main.go`: adaptador WebAssembly usado pela versão do GitHub Pages.
+- `scripts/build-pages.sh`: compila o WASM e monta os arquivos estáticos.
 - `internal/pricing/`: domínio e testes, independentes do Wails.
-- `Taskfile.yml`: comandos mínimos de execução e build local do Wails v3.
+- `Taskfile.yml`: comandos mínimos de execução, build local do Wails v3 e Pages.
 - `go.mod` e `go.sum`: módulo original e dependências Go com versões/checksums.
 - `AGENTS.md`: arquitetura, regras comerciais e fluxo incremental do projeto.
 
