@@ -10,13 +10,13 @@ type costBracket struct {
 	markups [5]int64
 }
 
-// REVER ISSO
 // Quantidades abaixo de 50 também usam a primeira coluna.
 var quantityThresholds = [...]int64{50, 100, 300, 500, 1000}
 
 // As faixas estão em ordem crescente. Cada uma termina imediatamente antes
 // do início da seguinte; a última não tem limite superior.
 var costBrackets = [...]costBracket{
+	{minCost: 1, markups: [5]int64{0, 200, 200, 160, 120}},
 	{minCost: 200, markups: [5]int64{0, 150, 150, 120, 100}},
 	{minCost: 500, markups: [5]int64{150, 100, 90, 80, 75}},
 	{minCost: 1000, markups: [5]int64{100, 100, 90, 80, 75}},

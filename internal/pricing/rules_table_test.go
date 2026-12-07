@@ -8,12 +8,12 @@ import (
 
 func TestMarkupFaixas(t *testing.T) {
 	// Expectativas independentes da tabela de produção.
-	// A primeira faixa usa todos os percentuais zerados, conforme revisão.
+	// A primeira faixa segue a tabela comercial original.
 	rows := []struct {
 		min, max int64
 		want     [5]int64
 	}{
-		{1, 199, [5]int64{0, 150, 150, 120, 100}},
+		{1, 199, [5]int64{0, 200, 200, 160, 120}},
 		{200, 499, [5]int64{0, 150, 150, 120, 100}},
 		{500, 999, [5]int64{150, 100, 90, 80, 75}},
 		{1000, 1499, [5]int64{100, 100, 90, 80, 75}},

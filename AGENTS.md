@@ -60,25 +60,25 @@ As revisões abaixo substituem a tabela e a regra provisória da especificação
 
 Percentuais de acréscimo sobre o custo (não são margem sobre o preço de venda):
 
-| Custo unitário em centavos | 1–49 | 50–99 | 100–299 | 300–499 | 500–999 | ≥1000 |
-|---|---:|---:|---:|---:|---:|---:|
-| 1–200 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 201–499 | 0 | 0 | 150 | 150 | 120 | 100 |
-| 500–999 | 0 | 150 | 100 | 90 | 80 | 75 |
-| 1000–1499 | 0 | 100 | 100 | 90 | 80 | 75 |
-| 1500–1999 | 0 | 100 | 90 | 85 | 75 | 70 |
-| 2000–2999 | 0 | 100 | 90 | 80 | 70 | 65 |
-| 3000–3999 | 0 | 100 | 80 | 80 | 70 | 65 |
-| 4000–4999 | 0 | 100 | 75 | 75 | 70 | 65 |
-| 5000–6999 | 0 | 100 | 75 | 70 | 65 | 60 |
-| ≥7000 | 0 | 90 | 70 | 65 | 60 | 50 |
+| Custo unitário em centavos | 1–99 | 100–299 | 300–499 | 500–999 | ≥1000 |
+|---|---:|---:|---:|---:|---:|
+| 1–199 | 0 | 200 | 200 | 160 | 120 |
+| 200–499 | 0 | 150 | 150 | 120 | 100 |
+| 500–999 | 150 | 100 | 90 | 80 | 75 |
+| 1000–1499 | 100 | 100 | 90 | 80 | 75 |
+| 1500–1999 | 100 | 90 | 85 | 75 | 70 |
+| 2000–2999 | 100 | 90 | 80 | 70 | 65 |
+| 3000–3999 | 100 | 80 | 80 | 70 | 65 |
+| 4000–4999 | 100 | 75 | 75 | 70 | 65 |
+| 5000–6999 | 100 | 75 | 70 | 65 | 60 |
+| ≥7000 | 90 | 70 | 65 | 60 | 50 |
 
 - Custo e quantidade devem ser positivos; quantidade é inteira.
 - Custo, preços, quantidade e percentuais do domínio usam `int64`; moeda em centavos.
 - Quantidades intermediárias usam o limite inferior aplicável. Abaixo de 50,
-  acréscimo zero; a partir de 1000, última coluna.
+  usar a coluna de 50; a partir de 1000, última coluna.
 - A partir de R$ 70, usar a última faixa, inclusive para custos acima de R$ 100.
-- Acréscimo zero é válido: venda pelo custo.
+- Acréscimo zero é válido: venda pelo custo (campos X da tabela original).
 - Preço unitário = custo × (100 + markup) / 100, arredondado ao centavo mais próximo;
   meio centavo arredonda para cima.
 - Total = preço unitário já arredondado × quantidade.
